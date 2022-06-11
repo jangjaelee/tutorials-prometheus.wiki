@@ -4,6 +4,7 @@
 
 ---
 
+&nbsp;
 ## What is Prometheus Operator?
 
 [Prometheus Operator](https://prometheus-operator.dev/)는 Prometheus 기반 Kubernetes 모니터링 스택을 관리하기 위하여 [Kubernetes Operator](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/) 패턴을 구현한 것 입니다. Kubernetes Operator는 Kubernetes에서 특정 서비스의 실행을 관리 및 구현 세부 정보를 추상화하기 위해 Kubernetes custom resource와 controller code로 구성 됩니다.  
@@ -46,14 +47,17 @@ Operator Capability Levels 각 단계에 대한 자세한 설명은 [[링크](ht
 
 [출처] [https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/master/Documentation/user-guides/images/architecture.png](https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/master/Documentation/user-guides/images/architecture.png)
 
+&nbsp;
 ![Prometheus-Operator_architecture-04.svg](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator_architecture-04.svg)
 
 [출처] [https://www.nicktriller.com/blog/managing-prometheus-on-kubernetes-with-prometheus-operator/](https://www.nicktriller.com/blog/managing-prometheus-on-kubernetes-with-prometheus-operator/)
 
+&nbsp;
 ![Prometheus-Operator_architecture-03.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator_architecture-03.png)
 
 [출처] [https://prometheus-operator.dev/docs/operator/troubleshooting/custom-metrics-elements.png](https://prometheus-operator.dev/docs/operator/troubleshooting/custom-metrics-elements.png)
 
+&nbsp;
 ![Prometheus-Operator_architecture-02.jpeg](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator_architecture-02.jpeg)
 
 [출처] [https://zhuanlan.zhihu.com/p/76835425](https://zhuanlan.zhihu.com/p/76835425)
@@ -423,6 +427,8 @@ servicemonitors                   smon               monitoring.coreos.com/v1   
 thanosrulers                      ruler              monitoring.coreos.com/v1               true         ThanosRuler
 ```
 
+&nbsp;
+
 ## Step 2. Role-based access control (RBAC)
 
 Prometheus Operator를 위한 RBAC(역할 기반 접근 제어)은 두개의 파트로 다음과 같습니다.
@@ -769,7 +775,7 @@ prometheus-service   LoadBalancer   10.101.188.215   192.168.1.182   9090:32663/
 
 필자는 MetalLB를 사용하고 있어 LoadBalancer 유형을 사용하여 생성된 Endpoint로 접속 했습니다.
 
-![Prometheus-Operator-01.png](Prometheus%20Operator%2044dcc9030fb3405db152a400b002ce1e/Prometheus-Operator-01.png)
+![Prometheus-Operator-01.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator-01.png)
 
 ### Step 3.2. ServiceMonitor
 
@@ -913,9 +919,9 @@ Prometheus Configurations에 `scrape_configs` 설정이 ServiceMonitor 오브젝
 
 Prometheus Dashboard (UI)에서 Target 추가 되었고 지표(metric)들을 수집되고 있음을 알 수 있습니다.
 
-![Prometheus-Operator-02.png](Prometheus%20Operator%2044dcc9030fb3405db152a400b002ce1e/Prometheus-Operator-02.png)
+![Prometheus-Operator-02.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator-02.png)
 
-![Prometheus-Operator-03.png](Prometheus%20Operator%2044dcc9030fb3405db152a400b002ce1e/Prometheus-Operator-03.png)
+![Prometheus-Operator-03.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator-03.png)
 
 ### Step 3.3. PodMonitor
 
@@ -1060,7 +1066,7 @@ config-reloader:
 
 Prometheus Dashboard (UI)에서 PodMonitor의 target을 확인 할 수 있습니다.
 
-![Prometheus-Operator-04.png](Prometheus%20Operator%2044dcc9030fb3405db152a400b002ce1e/Prometheus-Operator-04.png)
+![Prometheus-Operator-04.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator-04.png)
 
 ### Step 3.4. Alertmanager
 
