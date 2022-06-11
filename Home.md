@@ -11,8 +11,6 @@
 &nbsp;
 
 ## Agenda
-### [**1) Introduction to Argo CD**](https://github.com/jangjaelee/tutorials-argocd/wiki/1\)-Introduction-to-Argo-CD)
-### [**2) Installing Argo CD (included HA)**](https://github.com/jangjaelee/tutorials-argocd/wiki/2\)-Installing-Argo-CD-(included-HA))
-### [**3) User Management with RBAC Configuration**](https://github.com/jangjaelee/tutorials-argocd/wiki/3\)-User-Management-with-RBAC-Configuration)
-### [**4) User Management with Keycloak**](https://github.com/jangjaelee/tutorials-argocd/wiki/4\)-User-Management-with-Keycloak)
-### [**5) Deploy - Sock-Shop : A Microservice Demo Application**](https://github.com/jangjaelee/tutorials-argocd/wiki/5\)-Deploy-a-Sock-Shop\(Microservice-Demo-Application\))
+### [**1) Introduction to Prometheus**](https://github.com/jangjaelee/tutorials-prometheus/wiki/1\)-Introduction-to-Prometheus)
+### [**2) Installing Prometheus on Kubernetes**](https://github.com/jangjaelee/tutorials-prometheus/wiki/2\)-Installing-Prometheus-on-Kubernetes)
+### [**3) Prometheus Operator**](https://github.com/jangjaelee/tutorials-prometheus/wiki/3\)-Prometheus-Operator)
