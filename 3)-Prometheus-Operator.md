@@ -713,7 +713,7 @@ prometheus.monitoring.coreos.com/prometheus   v2.36.0   2          71s
 prometheus-operated `serveice` 리소스도 함께 생성이 되며 Headless Service라는 것을 알 수 있습니다.
 
 ```bash
-describe svc/prometheus-operated -n monitoring
+$ kubectl describe svc/prometheus-operated -n monitoring
 Name:              prometheus-operated
 Namespace:         monitoring
 Labels:            operated-prometheus=true
