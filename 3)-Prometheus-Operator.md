@@ -1039,7 +1039,7 @@ $ kubectl exec -it prometheus-prometheus-0 -n monitoring -- cat /etc/prometheus/
   metric_relabel_configs: []
 ```
 
-Prometheus 서버의 sidecar container 입니다. ServiceMonitor와 ProdMonitor의 생성으로 configuration의 내용이 추가되면 prometheus-config-reloader에 의해 Pormetheus 서버가 reload 됩니다.
+ServiceMonitor와 ProdMonitor의 생성으로 configuration의 내용이 추가되면 Prometheus 서버의 sidecar container인 `config-reloader`에 의해 Pormetheus 서버가 reload 되어 변경된 설정이 적용 됩니다.
 
 ```bash
 $ kubectl describe pod/prometheus-prometheus-0 -n monitoring
