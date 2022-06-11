@@ -44,18 +44,25 @@ Operator Capability Levels 각 단계에 대한 자세한 설명은 [[링크](ht
 ## Architecture
 
 ![Prometheus-Operator_architecture-01.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator_architecture-01.png)
+
 [출처] [https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/master/Documentation/user-guides/images/architecture.png](https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/master/Documentation/user-guides/images/architecture.png)
+
 &nbsp;
 
 ![Prometheus-Operator_architecture-04.svg](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator_architecture-04.svg)
+
 [출처] [https://www.nicktriller.com/blog/managing-prometheus-on-kubernetes-with-prometheus-operator/](https://www.nicktriller.com/blog/managing-prometheus-on-kubernetes-with-prometheus-operator/)
+
 &nbsp;
 
 ![Prometheus-Operator_architecture-03.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator_architecture-03.png)
+
 [출처] [https://prometheus-operator.dev/docs/operator/troubleshooting/custom-metrics-elements.png](https://prometheus-operator.dev/docs/operator/troubleshooting/custom-metrics-elements.png)
+
 &nbsp;
 
 ![Prometheus-Operator_architecture-02.jpeg](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator_architecture-02.jpeg)
+
 [출처] [https://zhuanlan.zhihu.com/p/76835425](https://zhuanlan.zhihu.com/p/76835425)
 
 &nbsp;
