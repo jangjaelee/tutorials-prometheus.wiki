@@ -5,6 +5,7 @@
 ---
 
 &nbsp;
+
 ## What is Prometheus Operator?
 
 [Prometheus Operator](https://prometheus-operator.dev/)는 Prometheus 기반 Kubernetes 모니터링 스택을 관리하기 위하여 [Kubernetes Operator](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/) 패턴을 구현한 것 입니다. Kubernetes Operator는 Kubernetes에서 특정 서비스의 실행을 관리 및 구현 세부 정보를 추상화하기 위해 Kubernetes custom resource와 controller code로 구성 됩니다.  
@@ -43,7 +44,7 @@ Operator Capability Levels 각 단계에 대한 자세한 설명은 [[링크](ht
 
 ## Architecture
 
-![Prometheus-Operator_architecture-01.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator_architecture-01.png)
+![Prometheus-Operator_architecture-01.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img//Prometheus-Operator_architecture-01.png)
 
 [출처] [https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/master/Documentation/user-guides/images/architecture.png](https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/master/Documentation/user-guides/images/architecture.png)
 
@@ -52,6 +53,12 @@ Operator Capability Levels 각 단계에 대한 자세한 설명은 [[링크](ht
 ![Prometheus-Operator_architecture-04.svg](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator_architecture-04.svg)
 
 [출처] [https://www.nicktriller.com/blog/managing-prometheus-on-kubernetes-with-prometheus-operator/](https://www.nicktriller.com/blog/managing-prometheus-on-kubernetes-with-prometheus-operator/)
+
+&nbsp;
+
+![Prometheus-Operator_architecture-06.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator_architecture-06.png)
+
+[출처] [https://www.youtube.com/watch?v=Uph_Say4D3M](https://www.youtube.com/watch?v=Uph_Say4D3M)
 
 &nbsp;
 
@@ -64,6 +71,12 @@ Operator Capability Levels 각 단계에 대한 자세한 설명은 [[링크](ht
 ![Prometheus-Operator_architecture-02.jpeg](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator_architecture-02.jpeg)
 
 [출처] [https://zhuanlan.zhihu.com/p/76835425](https://zhuanlan.zhihu.com/p/76835425)
+
+&nbsp;
+
+![Prometheus-Operator_architecture-05.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator_architecture-05.png)
+
+[출처] [https://www.youtube.com/watch?v=Uph_Say4D3M](https://www.youtube.com/watch?v=Uph_Say4D3M)
 
 &nbsp;
 
@@ -627,13 +640,14 @@ metadata:
   namespace: monitoring
 EOF
 ```
+
 &nbsp;
 
 ## Step 3. Deploy and Configure
 
-### Step 3.1. Prometheus
+### Step 3.1. [Prometheus](https://prometheus-operator.dev/docs/operator/api/#prometheus)
 
-이제 Prometheus를 Prometheus object를 사용하여 배포 합니다. `spec` 각 필드에 대한 자세한 설명은 ***Prometheus Operator API* [[링크](https://prometheus-operator.dev/docs/operator/api/#prometheusspec)]** 설명서를 참조 하시기 바랍니다.
+`Prometheus` CR을 정의하여 Prometheus 서버를 배포 하겠습니다.. `spec` 각 필드에 대한 자세한 설명은 ***Prometheus Operator API* [[링크](https://prometheus-operator.dev/docs/operator/api/#prometheusspec)]** 설명서를 참조 하시기 바랍니다.
 
 ```bash
 $ cat <<EOF | kubectl apply -n monitoring -f -
@@ -648,7 +662,7 @@ spec:
   alerting:
     alertmanagers:
     - apiVersion: v2
-      name: alertmanager
+      name: alertmanager-operated
       namespace: monitoring
       pathPrefix: /
       port: http-web
@@ -692,7 +706,7 @@ spec:
 EOF
 ```
 
-Prometheus Operator는 Prometheus 리소스가 생성 된 것을 감지하고 `StatefulSets`과 `Serivce`를 생성 했습니다.
+Prometheus Operator는 `Prometheus` CR이 생성 된 것을 감지하고 `StatefulSets`과 `Serivce`를 생성 합니다.
 
 ```bash
 $ kubectl get all,prometheus -n monitoring
@@ -731,7 +745,7 @@ Session Affinity:  None
 Events:            <none>
 ```
 
-다음으로 Pormetheus의 UI에 접속 해 보겠습니다. 기본적으로 생성되는 prometheus-operated service는 Headless Service로 포트 포워딩을 사용해서 클러스터 내에 있는 prometheus에 접근해야 합니다.
+다음으로 Pormetheus의 UI에 접속 해 보겠습니다. 기본적으로 생성되는 prometheus-operated `service`는 Headless Service로 포트 포워딩을 사용해서 클러스터 내에 있는 prometheu 서버에 접근할 수 있습니다.
 
 ```bash
 $ kubectl port-forward svc/prometheus-operated 9090 -n monitoring
@@ -774,19 +788,19 @@ NAME                 TYPE           CLUSTER-IP       EXTERNAL-IP     PORT(S)    
 prometheus-service   LoadBalancer   10.101.188.215   192.168.1.182   9090:32663/TCP   13s   app.kubernetes.io/name=prometheus,prometheus=prometheus
 ```
 
-포트 포워딩을 하셨다면 웹브라우저에서 `http://127.0.0.1:9090`으로 접속이 가능하고, 추가 `Service` 오브젝트를 생성 했다면 expose type에 따라 생성되는 Endpoint 주소로 접속하시면 됩니다.
+포트 포워딩을 하셨다면 웹브라우저에서 `http://127.0.0.1:9090`으로 접속이 가능하고, 추가 `Service` 리소스를 생성 했다면 expose type에 따라 생성되는 Endpoint 주소로 접속하시면 됩니다.
 
 필자는 MetalLB를 사용하고 있어 LoadBalancer 유형을 사용하여 생성된 Endpoint로 접속 했습니다.
 
 ![Prometheus-Operator-01.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator-01.png)
 
-### Step 3.2. ServiceMonitor
+### Step 3.2. [ServiceMonitor](https://prometheus-operator.dev/docs/operator/api/#servicemonitor)
 
-ServiceMonitor는 Kubernetes 내에서 Service 오브젝트로 부터 지표(metric)을 스크랩하려는 애플리케이션을 정의하는 데 사용되며, 컨트롤러는 우리가 정의한 ServiceMonitor를 작동시키고 필요한 Prometheus 서버의 ConfitMap 구성을 자동으로 관리해주는 Prometheus Operator의 오브젝트 중에 하나 입니다.
+ServiceMonitor는 Kubernetes 내에서 Service 오브젝트로 부터 지표(metric)을 스크랩하려는 애플리케이션을 정의하는 데 사용되며, 컨트롤러는 우리가 정의한 ServiceMonitor를 작동시키고 필요한 Prometheus 서버의 ConfitMap 구성을 자동으로 관리해주는 Prometheus Operator의 CR(custom resource) 중에 하나 입니다.
 
-ServiceMonitor를 사용하면 Prometheus에서 모니터링할 대상(targe)을 직접 수정할 필요 없이 자동으로 대상들을 관리 할 수 있습니다. 
+`ServiceMonitor` CR을 사용하면 Prometheus에서 모니터링할 대상(targe)을 직접 수정할 필요 없이 자동으로 대상들을 관리 할 수 있습니다. 
 
-Prometheus의 Service로 부터 지표를 스크랩할 수 있도록 ServiceMonitor 오브젝트를 생성하겠습니다.
+Prometheus의 `Service`로 부터 지표를 스크랩할 수 있도록 `ServiceMonitor` CR을 생성하겠습니다.
 
 ```bash
 $ cat <<EOF | kubectl apply -n monitoring -f -  
@@ -916,7 +930,7 @@ alerting:
       regex: http-web
 ```
 
-Prometheus Configurations에 `scrape_configs` 설정이 ServiceMonitor 오브젝트를 생성하면서 Prometheus Operator에 의해 자동 구성이 된것을 알 수 있습니다.
+Prometheus Configurations에 `scrape_configs` 설정이 `ServiceMonitor` CR을 생성하면서 Prometheus Operator에 의해 자동 구성 된것을 알 수 있습니다.
 
 내용만 보아도 상당히 복잡한 설정으로 개발자/관리자가 직접 직접 설정을 하기에는 쉽지 않습니다. 그러나 Prometheus Operator를 사용함으로서 간단하게 `scrape_config` 구성을 할 수 있었습니다.
 
@@ -926,13 +940,13 @@ Prometheus Dashboard (UI)에서 Target 추가 되었고 지표(metric)들을 수
 
 ![Prometheus-Operator-03.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator-03.png)
 
-### Step 3.3. PodMonitor
+### Step 3.3. [PodMonitor](https://prometheus-operator.dev/docs/operator/api/#podmonitor)
 
-`Service` 리소스를 사용하는 애플리케이션은 `ServiceMonitor`를 사용하면 되지만 그렇지 않는 Pod 또는  `PodMonitor`를 사용하면 Pod로 부터 직접 스크래핑을 할 수 있습니다.
+`Service` 리소스를 사용하는 애플리케이션은 `ServiceMonitor` CR을 사용하면 되지만 그렇지 않는 Pod는  `PodMonitor` CR을 사용하여 Pod로 부터 직접 스크래핑을 할 수 있습니다.
 
-또는 `Service` 리소스를 사용하고 있지만 직접적으로 연결하지 않는 Pod(sidecar container)가 있습니다. 예를 들어 Istio sidecars 같은 것들이 있습니다.
+또는 `Service` 리소스를 사용하고 있지만 직접적으로 연결하지 않는 Pod(sidecar container)도 가능합니다.. 예를 들어 Istio sidecars 같은 것들이 있겠네요.
 
-kube-state-metrics Pod에서 직접 대상을 스크래핑 해보도록 하겠습니다. `PodMonitor`를 생성하기전에 kube-state-metrics을 배포 합니다.
+kube-state-metrics Pod에서 직접 대상을 스크래핑 해보도록 하겠습니다. `PodMonitor` CR을 생성하기전에 kube-state-metrics을 배포 합니다.
 
 ```bash
 $ helm install kube-state-metrics prometheus-community/kube-state-metrics -n kube-system
@@ -950,7 +964,7 @@ NAME                                                 DESIRED   CURRENT   READY  
 replicaset.apps/kube-state-metrics-77f54c6d8b        1         1         1       13m
 ```
 
-PodMonitor를 생성합니다. 이때 label selector를 위해 app.kubernetes.io/component: metrics와 app.kubernetes.io/instance: kube-state-metrics 사용하게 되는데 label에 대한 정보는 kube-state-metrics Pod를 kubectl describe로 확인하면 알 수 있습니다. 
+이제 `PodMonitor` CR을 생성합니다. 이때 label selector를 위해 app.kubernetes.io/component: metrics와 app.kubernetes.io/instance: kube-state-metrics 사용하게 되는데 label에 대한 정보는 kube-state-metrics Pod를 kubectl describe로 확인하면 알 수 있습니다. 
 
 ```bash
 $ cat << EOF | kubectl apply -n monitoring -f -
@@ -977,7 +991,7 @@ NAME                            AGE
 kube-state-metric-podmonitor    40s
 ```
 
-`PodMonitor`를 생성 하였지만 Prometheus 서버는 아무런 변화가 없을 겁니다. 왜냐하면 위에서 `Prometheus` 오브젝트를 사용하여 Prometheus 서버를 배포 하였지만 PodMonitor의 구성 설정중 `podMonitorSelector.matchLabels` 필드의 값으로 `release: prometheus-operator`을 주어 PodMonitor는 주어진 값의 Label을 우선 찾기 때문입니다. 그러나 kube-state-metric Pod의 Label에는 해당 값이 없어 Pod를 찾을 수 없습니다. 간단히 podMonitorSelector 필드에 값을 `{}`으로 변경하여 label selector에 대한 조건을 지정하지 않으면 됩니다. kubectl edit 명령을 사용하여 필드 값을 변경해주세요.
+`PodMonitor`를 생성 하였지만 Prometheus 서버는 아무런 변화가 없을 겁니다. 왜냐하면 위에서 `Prometheus` CR을 사용하여 Prometheus 서버를 배포 하였지만 `PodMonitor`의 구성 설정중 `podMonitorSelector.matchLabels` 필드의 값으로 `release: prometheus-operator`을 정의 하였기 때문에 `PodMonitor`는 주어진 값의 Label을 우선 찾기 때문입니다. 그렇지만 kube-state-metric Pod의 Label에는 해당 값이 없기때문에 Pod를 찾을 수 없습니다. 간단히 podMonitorSelector 필드에 값을 `{}`으로 변경하여 label selector에 대한 조건을 지정하지 않으면 됩니다. kubectl edit 명령을 사용하여 필드 값을 변경해주세요.
 
 ```bash
 $ kubectl get prom/prometheus -n monitoring -o yaml | egrep '  podMonitorNamespaceSelector|  podMonitorSelector'
@@ -985,7 +999,7 @@ $ kubectl get prom/prometheus -n monitoring -o yaml | egrep '  podMonitorNamespa
   podMonitorSelector: {}
 ```
 
-Prometheus 서버 Pod를 보면 `PodMonitor`로 추가된 target(대상)의 구성 정보가 Prometheus 서버의 sidecar config-reloader 컨테이너에 의해 동적으로 변경 되었습니다.
+Prometheus 서버의 Pod를 보면 `PodMonitor`로 추가된 target(대상)의 구성 정보가 Prometheus 서버의 sidecar config-reloader 컨테이너에 의해 동적으로 변경 되었습니다.
 
 ```bash
 $ kubectl exec -it prometheus-prometheus-0 -n monitoring -- cat /etc/prometheus/config_out/prometheus.env.yaml | grep -A47 -i "podMonitor/monitoring/kube-state-metric-podmonitor"
@@ -1039,7 +1053,9 @@ $ kubectl exec -it prometheus-prometheus-0 -n monitoring -- cat /etc/prometheus/
   metric_relabel_configs: []
 ```
 
-ServiceMonitor와 ProdMonitor의 생성으로 configuration의 내용이 추가되면 Prometheus 서버의 sidecar container인 `config-reloader`에 의해 Pormetheus 서버가 reload 되어 변경된 설정이 적용 됩니다.
+ServiceMonitor와 ProdMonitor의 생성으로 configuration의 내용이 추가되면 Prometheus 서버의 sidecar container인 `prometheus-config-reloader`에 의해 Pormetheus 서버의 설정을 reload 하여 적용 합니다.
+
+![Prometheus-Operator_architecture-05.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator_architecture-05%201.png)
 
 ```bash
 $ kubectl describe pod/prometheus-prometheus-0 -n monitoring
@@ -1071,7 +1087,7 @@ Prometheus Dashboard (UI)에서 PodMonitor의 target을 확인 할 수 있습니
 
 ![Prometheus-Operator-04.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator-04.png)
 
-### Step 3.4. Alertmanager
+### Step 3.4. [Alertmanager](https://prometheus-operator.dev/docs/operator/api/#alertmanager)
 
 `Alertmanager` CR을 정의하여 Alertmanager 서버를 배포 합니다.
 
@@ -1167,9 +1183,9 @@ Alertmanager의 주된 기능은 공식 홈페이지[[링크]](https://prometheu
 
 `PrometheusRule` 에 대해서는 다음 단계에서 알아보겠습니다.
 
-### Step 3.5. PrometheusRules
+### Step 3.5. [PrometheusRule](https://prometheus-operator.dev/docs/operator/api/#prometheusrule)
 
-PrometheusRule CR은 하나 이상의 RuleGroup 정의를 지원하며, 이러한 그룹은 Prometheus에서 지원하는 두 가지 유형의 규칙(기록[recoding] 또는 경고[alerting]) 중 하나를 선언적으로 정의할 수 있습니다.
+PrometheusRule CR은 하나 이상의 RuleGroup 정의를 지원하며, 이러한 그룹은 Prometheus에서 지원하는 두 가지 유형의 규칙(recoding과 alerting) 중 하나를 선언적으로 정의할 수 있습니다.
 
 Alert rule을 하나 등록을 해볼텐데 prometheus-node-exporter의 지표(metric) 중 non-root users 파일시스템 공간이 12GB이상 사용 할 수 있는 노드에 대한 경보(alert)를 발생하는 규칙을 정의 해보겠습니다.
 
@@ -1241,7 +1257,122 @@ Alerts tab을 보면 node_filesystem_avail_bytes 지표에 대한 alert가 발�
 
 ![Prometheus-Operator-06.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator-06.png)
 
-### Step 3.6. AlertmanagerConfig
+### Step 3.6. [AlertmanagerConfig](https://prometheus-operator.dev/docs/operator/api/#alertmanagerconfig)
+
+`AlertmanagerConfig` CR은 Alertmanager의 Alert rule을 바탕으로 Receiver로 Alert를 라우팅(route) 하여 OpsGenie, PagerDuty, Slack, webhook, Email, VictorOps, Pushover, SNS 그리고 Telegram으로 경고(alert)를 통보(notification)하고 금지 규칙(inhibit rule)의 설정을 custom resource로 정의하여 구성할 수 있습니다.
+
+Alert를 Slack에 통보(notification)하는 방법에 대해 설명하겠습니다. Slack 채널에 alert를 보내기 위해 [Incoming webhooks for Slack](https://slack.com/apps/A0F7XDUAZ-incoming-webhooks?tab=more_info)을 채널에 등록 합니다.
+
+alert를 메세지를 보낼 Slack 워크스페이스에서 Incoming webhooks Apps을 등록 합니다.
+
+![Slack_notifications-01.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Slack_notifications-01.png)
+
+경보(alert)를 보낼 채널을 선택하고 Incoming Webhooks을 등록 합니다.
+
+![Slack_notifications-02.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Slack_notifications-02.png)
+
+Webhook URL에는 nofication을 보낼 Slack 채널과 access token이 포함 되어 있으니 잘 보관합니다.
+
+![Slack_notifications-03.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Slack_notifications-03.png)
+
+이제  `AlertmanagerConfig` CR을 생성 해보겠습니다.
+
+```bash
+$ cat <<EOF | kubectl apply -n monitoring -f -
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  labels:
+    release: prometheus-operator
+  name: slack-alertmanagerconfig
+spec:
+  receivers:
+  - name: slack-nofications
+    slackConfigs:
+    - apiURL:
+        key: token
+        name: slack-webhook-url
+        optional: false
+      channel: '#test'
+  route:
+    groupBy:
+    - severity
+    groupInterval: 5m
+    groupWait: 30s
+    receiver: slack-nofications
+    repeatInterval: 5m
+EOF
+```
+
+Prometheus Operator가 Slack 채널에 접근 하기 위한 Slack 채널 URL과 접근 인증 정보를 Kubernetes Secret에 생성하며 참조하며, 이 Secret은 AlertmanagerConfig CR object와 동일한 네임스페이스에 있어야 합니다. 
+
+Slack 접속 정보를 을 위한 Secret을 생성에 앞서 위에서 언급한 Incoming Webhook URL을 Secret에 등록하기 위해 base64로 encoding하고 Secret을 생성합니다.
+
+```bash
+$ echo -e "https://hooks.slack.com/services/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" | base64
+aHR0cHM6Ly9ob29rcy5zbGFjay5jb20vc2VydmljZXMvVFA1TjNHSzQzL0IwM0szTlZTUE1ML3JHVWRscktJQm1SWVliREVvYVJLR3FCZgo=
+```
+
+```bash
+$ cat <<EOF | kubectl apply -n monitoring -f -
+apiVersion: v1
+kind: Secret
+type: Opaque
+metadata:
+  name: slack-webhook-url
+data:
+  token: aHR0cHM6Ly9ob29rcy5zbGFjay5jb20vc2VydmljZXMvVFA1TjNHSzQzL0IwM0szTlZTUE1ML3JHVWRscktJQm1SWVliREVvYVJLR3FCZgo=
+EOF
+```
+
+Alertmanager Dashboard UI에 접속하면 Alert가 9개 trigger 되었네요.
+
+![Slack_notifications-04.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Slack_notifications-04.png)
+
+그리고 Slack 채널로 alert가 notification 된것도 확인할 수 있습니다.
+
+![Slack_notifications-05.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Slack_notifications-05.png)
+
+추가로 Alertmanager CR 생성시 Alertmanager configuration은 같은 네임스페이스의 Kubernetes Secret으로 프로비저닝 됩니다.
+
+```bash
+$ kubectl describe secret/alertmanager-alertmanager-generated -n monitoring
+Name:         alertmanager-alertmanager-generated
+Namespace:    monitoring
+Labels:       managed-by=prometheus-operator
+Annotations:  <none>
+
+Type:  Opaque
+
+Data
+====
+alertmanager.yaml:  495 bytes
+```
+
+Secret의 내용을 보면 AlertmanagerConfiguration CR로 정의한 configuration이 설정 되어 있습니다.
+
+```bash
+$ kubectl get secret/alertmanager-alertmanager-generated -n monitoring -o jsonpath="{.data.alertmanager\.yaml}" | base64 -d
+route:
+  receiver: "null"
+  routes:
+  - receiver: monitoring/slack-alertmanagerconfig/slack-nofications
+    group_by:
+    - severity
+    matchers:
+    - namespace="monitoring"
+    continue: true
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 5m
+receivers:
+- name: "null"
+- name: monitoring/slack-alertmanagerconfig/slack-nofications
+  slack_configs:
+  - api_url: https://hooks.slack.com/services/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
+    channel: '#test'
+templates: []
+```
 
 &nbsp;
 
@@ -1372,6 +1503,7 @@ po-lint는 prometheus-operator의 api/monitoring/v1의 types을 사용하여 문
 - [https://www.nicktriller.com/blog/managing-prometheus-on-kubernetes-with-prometheus-operator/](https://www.nicktriller.com/blog/managing-prometheus-on-kubernetes-with-prometheus-operator/)
 - [https://sysdig.com/blog/kubernetes-monitoring-prometheus-operator-part3/](https://sysdig.com/blog/kubernetes-monitoring-prometheus-operator-part3/)
 - [https://gurumee92.tistory.com/category/Monitoring/Prometheus](https://gurumee92.tistory.com/category/Monitoring/Prometheus)
+- [https://www.youtube.com/watch?v=Uph_Say4D3M](https://www.youtube.com/watch?v=Uph_Say4D3M)
 
 &nbsp;
 
