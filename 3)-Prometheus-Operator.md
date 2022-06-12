@@ -1073,7 +1073,173 @@ Prometheus Dashboard (UI)에서 PodMonitor의 target을 확인 할 수 있습니
 
 ### Step 3.4. Alertmanager
 
+`Alertmanager` CR을 정의하여 Alertmanager 서버를 배포 합니다.
+
+```bash
+$ cat <<EOF | kubectl apply -n monitoring -f -
+apiVersion: monitoring.coreos.com/v1
+kind: Alertmanager
+metadata:
+  name: alertmanager
+  namespace: monitoring
+spec:
+  alertmanagerConfigSelector: {}
+  alertmanagerConfigNamespaceSelector: {}
+  externalUrl: http://alertmanager-service.monitoring:9093
+  image: quay.io/prometheus/alertmanager:v0.24.0
+  listenLocal: false
+  logFormat: logfmt
+  logLevel: info
+  paused: false
+  portName: "http-web"
+  replicas: 1
+  routePrefix: /
+  securityContext:
+    fsGroup: 2000
+    runAsGroup: 2000
+    runAsNonRoot: true
+    runAsUser: 1000
+  serviceAccountName: prometheus
+  version: v0.24.0
+EOF
+```
+
+추가로 Alertmanager 서버의 UI에 접속 하기 위한 `service` 리소스도 생성 합니다. 만약, 기본 생성되는 alertmanager-operated `service`를 포트 포워딩 하여 UI 접속을 한다면 이 단계는 생략하셔도 됩니다.
+
+```bash
+$ cat <<EOF | kubectl apply -n monitoring -f -
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    release: prometheus-operator
+  name: alertmanager-service
+  namespace: monitoring
+spec:
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http-web
+    port: 9093
+    protocol: TCP
+    targetPort: 9093
+  selector:
+    app.kubernetes.io/name: alertmanager
+    alertmanager: alertmanager
+  sessionAffinity: None
+  type: LoadBalancer
+EOF
+```
+
+이제 생성된 리소스들을 확인해보겠습니다. 다음과 같이 Alertmanager 서버 Pod, Service, StatefulSets 리소스들이 생성 되었네요.
+
+```bash
+$ kubectl get all,am -n monitoring | egrep '^NAME|alertmanager'
+NAME                              READY   STATUS    RESTARTS      AGE
+pod/alertmanager-alertmanager-0   2/2     Running   0             8m
+
+NAME                            TYPE           CLUSTER-IP       EXTERNAL-IP     PORT(S)                      AGE
+service/alertmanager-operated   ClusterIP      None             <none>          9093/TCP,9094/TCP,9094/UDP   8m
+service/alertmanager-service    LoadBalancer   10.97.21.91      192.168.1.183   9093:32638/TCP               8m
+
+NAME                                         READY   AGE
+statefulset.apps/alertmanager-alertmanager   1/1     8m
+
+NAME                                              VERSION   REPLICAS   AGE
+alertmanager.monitoring.coreos.com/alertmanager   v0.24.0   1          8m
+```
+
+이제 Dashboard(UI)에 접속 해볼께요. 앞서 추가로 생성한 Service의 Endpoint를 사용하시거나 포트 포워딩을 사용하여 접속하시면 됩니다.  [http://127,0.0.1:9093](http://127,0.0.1:9093)
+
+```bash
+$ kubectl port-forward svc/alertmanager-operated 9093 -n monitoring
+Forwarding from 127.0.0.1:9093 -> 9093
+Forwarding from [::1]:9093 -> 9093
+```
+
+![Prometheus-Operator-05.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator-05.png)
+
+ `Alertmanager` CR을 사용하여 Alertmanager 서버를 배포 했지만 아무런 경보(alert)가 발생하지 않을 겁니다.
+
+Alertmanager의 주된 기능은 공식 홈페이지[[링크]](https://prometheus.io/docs/alerting/latest/alertmanager/)에서 볼 수 있듯이 경보(alert)를 통보(notification)할 뿐 실제 경보를 통보하는 것은 Prometheus 서버가 하기 때문에 경보(alert)를 발송하기 위해서는 Alert rules을 Prometheus 서버에 등록 해주어야 하며 `PrometheusRule` CR 정의하여 Alert rules을 등록 할 수 있습니다.
+
+`PrometheusRule` 에 대해서는 다음 단계에서 알아보겠습니다.
+
 ### Step 3.5. PrometheusRules
+
+PrometheusRule CR은 하나 이상의 RuleGroup 정의를 지원하며, 이러한 그룹은 Prometheus에서 지원하는 두 가지 유형의 규칙(기록[recoding] 또는 경고[alerting]) 중 하나를 선언적으로 정의할 수 있습니다.
+
+Alert rule을 하나 등록을 해볼텐데 prometheus-node-exporter의 지표(metric) 중 non-root users 파일시스템 공간이 12GB이상 사용 할 수 있는 노드에 대한 경보(alert)를 발생하는 규칙을 정의 해보겠습니다.
+
+이를 위해 prometheus-node-exporter가 배포 되어 있어야 하며, 쿠버네티스 클러스터에 배포 되어 있지 않다면 다음과 같이 배포하시기 바랍니다.
+
+```bash
+$ helm install node-exporter prometheus-community/prometheus-node-exporter -n kube-system
+```
+
+또한, node-exporter의 지표를 수집하기 위해 `ServiceMonitor` CR을 생성합니다.
+
+```bash
+$ cat <<EOF | kubectl apply -n monitoring -f -
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"monitoring.coreos.com/v1","kind":"ServiceMonitor","metadata":{"annotations":{},"labels":{"release":"prometheus-operator"},"name":"prometheus-node-exporter-servicemonitor","namespace":"monitoring"},"spec":{"endpoints":[{"path":"/metrics","port":"metrics"}],"namespaceSelector":{"matchNames":["kube-system"]},"selector":{"matchLabels":{"app":"prometheus-node-exporter","release":"node-exporter"}}}}
+  creationTimestamp: "2022-06-11T16:22:44Z"
+  generation: 1
+  labels:
+    release: prometheus-operator
+  name: prometheus-node-exporter-servicemonitor
+  namespace: monitoring
+  resourceVersion: "25028349"
+  uid: b5c3c032-0fe4-4263-a0fe-7bc20d8e8116
+spec:
+  endpoints:
+  - path: /metrics
+    port: metrics
+  namespaceSelector:
+    matchNames:
+    - kube-system
+  selector:
+    matchLabels:
+      app: prometheus-node-exporter
+      release: node-exporter
+EOF
+```
+
+이제  `PrometheusRule` CR을 사용하여 Alert rule을 생성 합니다.
+
+```bash
+$ cat <<EOF | kubectl apply -n monitoring -f -
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    release: prometheus-operator
+  name: prometheus-example-rules
+spec:
+  groups:
+  - name: alerting_filesystem
+    rules: 
+    - alert: node_filesystem_avail_bytes
+      expr: node_filesystem_avail_bytes > 12361482240
+      for: 10s
+      labels:
+        severity: "critical"
+EOF
+```
+
+Prometheus 서버 UI의 Rules 상태를 보면 alerting_filesystem 그룹 이름으로 alert rule이 등록 되었으며,
+
+![Prometheus-Operator-07.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator-07.png)
+
+Alerts tab을 보면 node_filesystem_avail_bytes 지표에 대한 alert가 발생하고 있는 것을 볼 수 있습니다.
+
+![Prometheus-Operator-06.png](https://raw.githubusercontent.com/jangjaelee/tutorials-prometheus/main/img/Prometheus-Operator-06.png)
 
 ### Step 3.6. AlertmanagerConfig
 
@@ -1096,75 +1262,76 @@ po-lint는 prometheus-operator의 api/monitoring/v1의 types을 사용하여 문
 
 ## Appendix
 
-ServiceMonitor vs PodMonitor
+### Collections in YAML Example
 
-ServiceMonitor와 PodMonitor는 모두 Prometheus 사용자 지정 리소스(custom resource)의 스크랩 구성을 매핑하는 의사 CRD입니다. 이러한 구성 개체는 Prometheus가 메트릭을 스크랩할 Endpoint를 선언적으로 지정합니다.
+- ServiceMonitor for Alertmanager
+    
+    ```yaml
+    apiVersion: monitoring.coreos.com/v1
+    kind: ServiceMonitor
+    metadata:
+      labels:
+        release: prometheus-operator
+      name: alertmanager-servicemonitor
+    spec:
+      endpoints:
+      - path: /metrics
+        port: http-web
+      namespaceSelector:
+        matchNames:
+        - monitoring
+      selector:
+        matchLabels:
+          release: prometheus-operator
+    ```
+    
 
-```bash
-cat <<EOF | kubectl apply -n monitoring -f -
-apiVersion: monitoring.coreos.com/v1
-kind: ServiceMonitor
-metadata:
-  labels:
-    release: prometheus-operator
-  name: alertmanager-servicemonitor
-  namespace: monitoring
-spec:
-  endpoints:
-  - path: /metrics
-    port: http-web
-  namespaceSelector:
-    matchNames:
-    - monitoring
-  selector:
-    matchLabels:
-      app: prometheus-alertmanager
-      release: prometheus-operator
-EOF
-```
+- ServiceMonitor for prometheus-node-exportor
+    
+    ```yaml
+    apiVersion: monitoring.coreos.com/v1
+    kind: ServiceMonitor
+    metadata:
+      labels:
+        release: prometheus-operator
+      name: prometheus-node-exporter-servicemonitor
+    spec:
+      endpoints:
+      - path: /metrics
+        port: metrics
+      namespaceSelector:
+        matchNames:
+        - kube-system
+      selector:
+        matchLabels:
+          app: prometheus-node-exporter
+          release: node-exporter
+    ```
+    
 
-```bash
-cat <<EOF | kubectl apply -n monitoring -f -
-apiVersion: monitoring.coreos.com/v1
-kind: ServiceMonitor
-metadata:
-  labels:
-    release: prometheus-operator
-  name: prometheus-node-exporter-servicemonitor
-  namespace: monitoring
-spec:
-  endpoints:
-  - port: http-metrics
-    scheme: http
-  jobLabel: jobLabel
-  selector:
-    matchLabels:
-      app: prometheus-node-exporter
-      release: prometheus-operator
-EOF
-```
+- PorMonitor for kube-state-metric
+    
+    ```yaml
+    apiVersion: monitoring.coreos.com/v1
+    kind: PodMonitor
+    metadata:
+      labels:
+        release: prometheus-operator
+      name: kube-state-metric-podmonitor
+    spec:
+      namespaceSelector:
+        matchNames:
+        - kube-system
+      podMetricsEndpoints:
+      - targetPort: 8080
+      selector:
+        matchLabels:
+          app.kubernetes.io/component: metrics
+          app.kubernetes.io/instance: kube-state-metrics
+    ```
+    
 
-```bash
-$ cat <<EOF | kubectl apply -n monitoring -f -
-apiVersion: monitoring.coreos.com/v1
-kind: ServiceMonitor
-metadata:
-  labels:
-    release: prometheus-operator
-  name: kube-state-metrics-servicemonitor
-  namespace: monitoring
-spec:
-  endpoints:
-  - honorLabels: true
-    port: http
-  selector:
-    matchLabels:
-      app.kubernetes.io/instance: 
-      app.kubernetes.io/name: kube-state-metrics
-EOF
-```
-
----
+&nbsp;
 
 # Official Website
 
@@ -1204,6 +1371,7 @@ EOF
 - [https://operatorframework.io/operator-capabilities/](https://operatorframework.io/operator-capabilities/)
 - [https://www.nicktriller.com/blog/managing-prometheus-on-kubernetes-with-prometheus-operator/](https://www.nicktriller.com/blog/managing-prometheus-on-kubernetes-with-prometheus-operator/)
 - [https://sysdig.com/blog/kubernetes-monitoring-prometheus-operator-part3/](https://sysdig.com/blog/kubernetes-monitoring-prometheus-operator-part3/)
+- [https://gurumee92.tistory.com/category/Monitoring/Prometheus](https://gurumee92.tistory.com/category/Monitoring/Prometheus)
 
 &nbsp;
 
