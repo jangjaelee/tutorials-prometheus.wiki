@@ -1483,7 +1483,7 @@ po-lint는 prometheus-operator의 api/monitoring/v1의 types을 사용하여 문
 
 **Operator Hub**
 
-- [https://operatorhub.io/operator/prometheus](https://operatorhub.io/operator/prometheus) *<2021년 이후로 버전 업그레이드 멈춤>*
+- [https://operatorhub.io/operator/prometheus](https://operatorhub.io/operator/prometheus)
 
 **GO Packages**
 
